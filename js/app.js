@@ -166,7 +166,7 @@ function viewHabituales() {
   }).join('');
   const emptyMsg = !d.products.length ? '' : q ? 'Sin resultados.' : habFilter === 'hidden' ? 'No hay productos ocultos.' : 'No hay productos visibles. Cambia el filtro.';
   const empty = !d.products.length ? '<div class="empty"><b>Aún no hay habituales</b>Se crean solos al añadir productos nuevos en Compra, o con «+ Nuevo».</div>' : `<div class="empty">${emptyMsg}</div>`;
-  const filters = HAB_FILTER_LABELS.map(([k, label]) => `<button class="chip${habFilter === k ? ' on' : ''}" data-action="hab-filter" data-v="${k}" aria-pressed="${habFilter === k}">${label} (${counts[k]})</button>`).join('');
+  const filters = `<select id="hab-filter" class="filter-select" aria-label="Mostrar productos">${HAB_FILTER_LABELS.map(([k, label]) => `<option value="${k}"${habFilter === k ? ' selected' : ''}>${label} (${counts[k]})</option>`).join('')}</select>`;
   return `<header class="top"><div class="titles"><h1>Habituales</h1><div class="sub">${d.products.length} producto${d.products.length === 1 ? '' : 's'}${hiddenCount ? ` · ${hiddenCount} oculto${hiddenCount === 1 ? '' : 's'}` : ''}</div></div><button class="pill" data-action="new-product">＋ Nuevo</button></header>
     <div class="add"><input id="hq" type="search" placeholder="Buscar…" autocomplete="off" value="${esc(ui.hq)}" aria-label="Buscar habitual" /></div>
     <div class="filters">${filters}<button class="pill" data-action="hab-sort" aria-label="Ordenar: ${habSort === 'az' ? 'orden alfabético' : 'última compra, la más reciente primero'}. Pulsa para cambiar">${habSort === 'az' ? 'A–Z' : 'Última compra'} ⇅</button></div>
@@ -666,7 +666,6 @@ document.addEventListener('click', async (e) => {
       toast(hide ? 'Ocultado (reaparece al finalizar la compra).' : 'Mostrado de nuevo.', 'Deshacer', () => store.update(() => prev));
       break;
     }
-    case 'hab-filter': await set((d) => { d.settings.habFilter = v; }); break;
     case 'hab-sort': await set((d) => { d.settings.habSort = d.settings.habSort === 'az' ? 'last' : 'az'; }); break;
     case 'stat-product': priceSheet(id); break;
     case 'toggle-store': await set((d) => { const s = d.stores.find((x) => x.id === id); if (s) s.active = !s.active; }); break;
@@ -681,6 +680,9 @@ document.addEventListener('click', async (e) => {
   }
 });
 
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'hab-filter') store.update((d) => { d.settings.habFilter = e.target.value; });
+});
 document.addEventListener('input', (e) => {
   if (e.target.id === 'q') { ui.q = e.target.value; renderSugg(); }
   if (e.target.id === 'hq') { ui.hq = e.target.value; render(); }
