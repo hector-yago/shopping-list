@@ -184,3 +184,17 @@ test('el documento vacío es válido para la migración actual', () => {
   assert.equal(from, to);
   assert.deepEqual(doc.items, []);
 });
+
+test('migración: fixture de la v2 pasa a v3 con categoría vacía sin perder nada', async () => {
+  const v2 = fixture('v2.json');
+  const adapter = memoryAdapter();
+  await adapter.put('doc', v2);
+  const s = createStore(adapter);
+  const info = await s.load();
+  assert.equal(info.migratedFrom, 2);
+  assert.equal(s.state.schemaVersion, 3);
+  assert.equal(s.state.products.length, v2.products.length);
+  assert.ok(s.state.products.every((p) => p.category === ''));
+  assert.deepEqual(s.state.products.map((p) => [p.id, p.name, p.hidden, p.history.length]), v2.products.map((p) => [p.id, p.name, p.hidden === true, p.history.length]));
+  assert.equal(migrate({ schemaVersion: 2, products: [{ id: 'a', name: 'Pizza', category: 'congelador' }, { id: 'b', name: 'X', category: 'zzz' }] }).doc.products.map((p) => p.category).join(), 'congelador,');
+});

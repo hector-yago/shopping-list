@@ -19,3 +19,4 @@ Los datos no se pierden al actualizar la app. Mecanismo (igual que task-reminder
 
 ## Historial de esquemas
 - **v2 (app 0.2.0)**: Habituales puede ocultar productos. `1 → 2` añade `product.hidden = false` y `settings.habFilter = 'visible'`, `settings.habSort = 'az'`; no elimina nada. Fixture `tests/fixtures/v2.json`. Los ocultos se reinician al finalizar la compra (`list.finalize`).
+- **v3 (app 0.3.0)**: los productos tienen categoría. `2 → 3` añade `product.category = ''` (o conserva una cadena existente); no elimina nada. El saneado descarta categorías desconocidas. Fixture de partida: `tests/fixtures/v2.json`.

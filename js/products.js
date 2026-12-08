@@ -1,14 +1,14 @@
 // Productos habituales: preferencias por súper, historial de compras y precio medio. Puro.
 import { compareNames, isValidKey, newId } from './format.js';
-import { UNITS } from './stores.js';
+import { CATEGORIES, UNITS } from './stores.js';
 
 /** Para la media se usan las últimas N compras con precio. */
 export const AVG_N = 5;
 export const HISTORY_LIMIT = 500;
 export const DEFAULT_THRESHOLD_PCT = 15;
 
-export function createProduct({ name, unit = 'ud', prefs = {}, defaultQty = 1 }, now = Date.now()) {
-  return { id: newId(), name: String(name).trim().slice(0, 120), unit: UNITS.includes(unit) ? unit : 'ud', defaultQty, prefs: { ...prefs }, hidden: false, history: [], createdAt: now };
+export function createProduct({ name, unit = 'ud', prefs = {}, defaultQty = 1, category = '' }, now = Date.now()) {
+  return { id: newId(), name: String(name).trim().slice(0, 120), unit: UNITS.includes(unit) ? unit : 'ud', defaultQty, prefs: { ...prefs }, category: category in CATEGORIES ? category : '', hidden: false, history: [], createdAt: now };
 }
 
 export function createHistoryEntry({ date, storeId = '', storeName = '', qty = 1, price = null, pid }) {
@@ -81,6 +81,7 @@ export function normalizeProduct(raw, storeIds) {
     unit: UNITS.includes(raw.unit) ? raw.unit : 'ud',
     defaultQty: Number.isFinite(raw.defaultQty) && raw.defaultQty > 0 ? raw.defaultQty : 1,
     prefs,
+    category: typeof raw.category === 'string' && raw.category in CATEGORIES ? raw.category : '',
     hidden: raw.hidden === true,
     history: history.slice(-HISTORY_LIMIT),
     createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),

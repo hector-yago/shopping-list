@@ -3,6 +3,9 @@ import { newId } from './format.js';
 
 export const UNITS = Object.freeze(['ud', 'kg', 'g', 'l']);
 /** Salto de los botones − / + de la cantidad, por unidad. */
+/** Categorías de producto (valor → etiqueta). Sin categoría = ''. */
+export const CATEGORIES = Object.freeze({ congelador: 'Congelador', nevera: 'Nevera', despensa: 'Despensa', aseo: 'Aseo' });
+
 export const UNIT_STEP = Object.freeze({ ud: 1, kg: 0.25, g: 100, l: 0.5 });
 
 // Colores y siglas orientativos (no son logotipos oficiales).

@@ -1,7 +1,7 @@
 // Interfaz de Lista de la compra: vistas Actual, Habituales, Estadísticas y Súpers/ajustes. Sin dependencias ni paso de build.
 import { VERSION } from './version.js';
 import { compareNames, dayKey, eur, esc, fmtDate, fq, norm, num2, parseNum } from './format.js';
-import { activeStores, createCustomStore, storeById, UNIT_STEP, UNITS } from './stores.js';
+import { activeStores, CATEGORIES, createCustomStore, storeById, UNIT_STEP, UNITS } from './stores.js';
 import { avgPrice, createHistoryEntry, createProduct, filterHabituales, lastPurchase, setHidden, sortByName, sortHabituales } from './products.js';
 import { addItem, buildList, finalize, iconStores, nextSort, removeItem, setStatus } from './list.js';
 import { daysAgo, pricedProducts, productPriceStats, purchasesOf, spendSince, trendOf } from './stats.js';
@@ -153,7 +153,7 @@ function viewHabituales() {
   const rows = sortHabituales(filterHabituales(d.products, habFilter), habSort).filter((p) => !q || norm(p.name).includes(q)).map((p) => {
     const avg = avgPrice(p);
     const last = lastPurchase(p);
-    const meta = [p.unit, last ? `última ${fmtDate(last)}` : 'nunca comprado', avg != null ? `media ${eur(avg)}` : ''].filter(Boolean).join(' · ');
+    const meta = [p.unit, CATEGORIES[p.category], last ? `última ${fmtDate(last)}` : 'nunca comprado', avg != null ? `media ${eur(avg)}` : ''].filter(Boolean).join(' · ');
     const inList = listed.has(p.id);
     const id = esc(p.id);
     const action = inList
@@ -455,6 +455,7 @@ function productSheet(productId) {
     <form id="prod-form" novalidate>
       <div class="field"><label for="p-name">Nombre</label><input id="p-name" type="text" maxlength="120" autocomplete="off" value="${esc(draft.name)}" ${existing ? '' : 'autofocus'} /></div>
       <div class="field"><span class="lbl">Unidad habitual</span><div class="seg wide" role="group" aria-label="Unidad">${UNITS.map((u) => `<button type="button" data-unit="${u}" aria-pressed="${u === draft.unit}">${u}</button>`).join('')}</div></div>
+      <div class="field"><label for="p-cat">Categoría</label><select id="p-cat"><option value="">Sin categoría</option>${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}"${draft.category === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="field"><span class="lbl">Dónde prefieres comprarlo</span><p class="hint" style="margin:0">Toca para cambiar: válido → preferido → no válido. Un súper sin marcar equivale a «válido».</p><div id="p-prefs">${prefRows()}</div></div>
       <div class="field"><span class="lbl">Historial de compras</span><div id="p-hist">${histRows()}</div>
         <details class="fold"><summary>＋ Añadir una compra al historial</summary>
@@ -510,6 +511,7 @@ function productSheet(productId) {
       const dup = store.state.products.find((p) => p.id !== draft.id && norm(p.name) === norm(name));
       if (dup) return toast('Ya existe un producto con ese nombre.');
       draft.name = name;
+      draft.category = $('#p-cat', sheet).value;
       await store.update((dr) => {
         const i = dr.products.findIndex((p) => p.id === draft.id);
         if (i >= 0) dr.products[i] = draft; else dr.products.push(draft);

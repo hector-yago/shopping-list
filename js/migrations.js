@@ -6,7 +6,7 @@
 import { DEFAULT_THRESHOLD_PCT, normalizeProduct } from './products.js';
 import { DEFAULT_STORES, normalizeStores } from './stores.js';
 
-export const CURRENT_SCHEMA = 2;
+export const CURRENT_SCHEMA = 3;
 export const APP_ID = 'shopping-list';
 const STATUSES = ['pending', 'done', 'na'];
 const SORTS = ['az', 'oldest', 'newest'];
@@ -38,6 +38,12 @@ const steps = {
     schemaVersion: 2,
     products: Array.isArray(doc.products) ? doc.products.map((p) => ({ ...p, hidden: p?.hidden === true })) : doc.products,
     settings: { habFilter: 'visible', habSort: 'az', ...(doc.settings ?? {}) },
+  }),
+  // 2 → 3: los productos pueden tener categoría (product.category, '' = sin categoría). Solo añade el campo.
+  2: (doc) => ({
+    ...doc,
+    schemaVersion: 3,
+    products: Array.isArray(doc.products) ? doc.products.map((p) => ({ ...p, category: typeof p?.category === 'string' ? p.category : '' })) : doc.products,
   }),
 };
 

@@ -16,7 +16,7 @@ Decisiones en `adr/`, requisitos en `requisitos.md`.
 - `?hoy=AAAA-MM-DD` y `window.__setToday`/`__store` solo funcionan en `localhost` (pruebas).
 - El origen `localhost` es el de My Tools (datos del PC); usar siempre `localhost`, no `127.0.0.1`.
 
-- Habituales: `product.hidden` (ocultar/mostrar a mano; se reinicia en `finalize`), filtro `habFilter` (visible|hidden|all) y orden `habSort` (az|last) en `settings`. Esquema 2.
+- Habituales: `product.hidden` (ocultar/mostrar a mano; se reinicia en `finalize`), filtro `habFilter` (visible|hidden|all) y orden `habSort` (az|last) en `settings`. Esquema 2. `product.category` (congelador|nevera|despensa|aseo|'' sin categoría), se elige en la ficha del habitual y se muestra en su fila. Esquema 3.
 
 ## Pendiente conocido
 - 0.2.0 (local, sin publicar): Habituales con ocultar/filtro/orden y etiqueta verde «En la lista»; migración de esquema 1→2.
