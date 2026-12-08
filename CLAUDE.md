@@ -10,7 +10,7 @@
 - iPhone y PC no se sincronizan (ADR 0001).
 - Los iconos de súper son círculos con siglas, no logotipos (marca).
 - `?hoy=AAAA-MM-DD`, `window.__setToday` y `__store` solo en `localhost`.
-- Publicar en GitHub Pages (`hector-yago/shopping-list`, rama `main`) requiere autorización expresa; commits con la identidad noreply del repo.
+- Publicación en GitHub Pages (`hector-yago/shopping-list`, rama `main`) con el release, sin pedir permiso; commits con la identidad noreply del repo.
 - Release: una vez al final de la cola (skill `release`), no por cada cambio.
 
 ## Más contexto
