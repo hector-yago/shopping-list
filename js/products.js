@@ -90,10 +90,11 @@ export function normalizeProduct(raw, storeIds) {
 
 export const sortByName = (products) => [...products].sort((a, b) => compareNames(a.name, b.name));
 
-/** Habituales: filtra por visibilidad ('visible' | 'hidden' | 'all'). */
-export function filterHabituales(products, filter = 'visible') {
-  if (filter === 'all') return [...products];
-  return products.filter((p) => (filter === 'hidden' ? p.hidden === true : p.hidden !== true));
+/** Habituales: filtra por visibilidad ('visible' | 'hidden' | 'all') y por categoría ('all' | 'none' | clave de CATEGORIES). */
+export function filterHabituales(products, filter = 'visible', category = 'all') {
+  const byVis = filter === 'all' ? [...products] : products.filter((p) => (filter === 'hidden' ? p.hidden === true : p.hidden !== true));
+  if (category === 'all') return byVis;
+  return byVis.filter((p) => (category === 'none' ? !p.category : p.category === category));
 }
 
 /** Habituales: 'az' por nombre; 'last' por última compra (más reciente primero, nunca comprados al final). */

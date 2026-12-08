@@ -4,7 +4,7 @@
 //  - Antes de migrar, el almacén guarda una copia del documento original (store.js).
 //  - Cada versión publicada deja un fixture en tests/fixtures/ y un test que lo migra a la actual.
 import { DEFAULT_THRESHOLD_PCT, normalizeProduct } from './products.js';
-import { DEFAULT_STORES, normalizeStores } from './stores.js';
+import { CATEGORIES, DEFAULT_STORES, normalizeStores } from './stores.js';
 
 export const CURRENT_SCHEMA = 3;
 export const APP_ID = 'shopping-list';
@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   backupReminderDays: 14,
   habFilter: 'visible', // Habituales: 'visible' | 'hidden' | 'all'
   habSort: 'az', // Habituales: 'az' | 'last' (última compra)
+  habCategory: 'all', // Habituales: 'all' | 'none' | clave de categoría
 });
 
 export function emptyDoc() {
@@ -92,6 +93,7 @@ export function sanitize(doc) {
   if (!SORTS.includes(s.sort)) s.sort = 'az';
   if (!HAB_FILTERS.includes(s.habFilter)) s.habFilter = 'visible';
   if (!HAB_SORTS.includes(s.habSort)) s.habSort = 'az';
+  if (s.habCategory !== 'all' && s.habCategory !== 'none' && !(s.habCategory in CATEGORIES)) s.habCategory = 'all';
   if (s.viewStore !== 'all' && !stores.some((x) => x.id === s.viewStore && x.active)) s.viewStore = 'all';
   if (!stores.some((x) => x.id === s.lastStore)) s.lastStore = '';
   s.thresholdPct = Number.isInteger(s.thresholdPct) && s.thresholdPct >= 1 && s.thresholdPct <= 100 ? s.thresholdPct : DEFAULT_THRESHOLD_PCT;

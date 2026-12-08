@@ -147,10 +147,10 @@ function viewHabituales() {
   const d = store.state;
   const q = norm(ui.hq);
   const listed = new Set(d.items.map((i) => i.productId));
-  const { habFilter, habSort } = d.settings;
+  const { habFilter, habSort, habCategory } = d.settings;
   const hiddenCount = d.products.filter((p) => p.hidden).length;
   const counts = { visible: d.products.length - hiddenCount, hidden: hiddenCount, all: d.products.length };
-  const rows = sortHabituales(filterHabituales(d.products, habFilter), habSort).filter((p) => !q || norm(p.name).includes(q)).map((p) => {
+  const rows = sortHabituales(filterHabituales(d.products, habFilter, habCategory), habSort).filter((p) => !q || norm(p.name).includes(q)).map((p) => {
     const avg = avgPrice(p);
     const last = lastPurchase(p);
     const meta = [p.unit, CATEGORIES[p.category], last ? `última ${fmtDate(last)}` : 'nunca comprado', avg != null ? `media ${eur(avg)}` : ''].filter(Boolean).join(' · ');
@@ -164,9 +164,9 @@ function viewHabituales() {
       ${iconsHtml(iconStores(p, d.stores, 'all'))}
       ${action}</li>`;
   }).join('');
-  const emptyMsg = !d.products.length ? '' : q ? 'Sin resultados.' : habFilter === 'hidden' ? 'No hay productos ocultos.' : 'No hay productos visibles. Cambia el filtro.';
+  const emptyMsg = !d.products.length ? '' : q ? 'Sin resultados.' : habFilter === 'hidden' ? 'No hay productos ocultos.' : 'No hay productos con ese filtro. Cámbialo.';
   const empty = !d.products.length ? '<div class="empty"><b>Aún no hay habituales</b>Se crean solos al añadir productos nuevos en Compra, o con «+ Nuevo».</div>' : `<div class="empty">${emptyMsg}</div>`;
-  const filters = `<select id="hab-filter" class="filter-select" aria-label="Mostrar productos">${HAB_FILTER_LABELS.map(([k, label]) => `<option value="${k}"${habFilter === k ? ' selected' : ''}>${label} (${counts[k]})</option>`).join('')}</select>`;
+  const filters = `<select id="hab-filter" class="filter-select" aria-label="Mostrar productos">${HAB_FILTER_LABELS.map(([k, label]) => `<option value="${k}"${habFilter === k ? ' selected' : ''}>${label} (${counts[k]})</option>`).join('')}</select><select id="hab-category" class="filter-select" aria-label="Categoría"><option value="all"${habCategory === 'all' ? ' selected' : ''}>Todas las categorías</option>${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}"${habCategory === k ? ' selected' : ''}>${v}</option>`).join('')}<option value="none"${habCategory === 'none' ? ' selected' : ''}>Sin categoría</option></select>`;
   return `<header class="top"><div class="titles"><h1>Habituales</h1><div class="sub">${d.products.length} producto${d.products.length === 1 ? '' : 's'}${hiddenCount ? ` · ${hiddenCount} oculto${hiddenCount === 1 ? '' : 's'}` : ''}</div></div><button class="pill" data-action="new-product">＋ Nuevo</button></header>
     <div class="add"><input id="hq" type="search" placeholder="Buscar…" autocomplete="off" value="${esc(ui.hq)}" aria-label="Buscar habitual" /></div>
     <div class="filters">${filters}<button class="pill" data-action="hab-sort" aria-label="Ordenar: ${habSort === 'az' ? 'orden alfabético' : 'última compra, la más reciente primero'}. Pulsa para cambiar">${habSort === 'az' ? 'A–Z' : 'Última compra'} ⇅</button></div>
@@ -681,6 +681,7 @@ document.addEventListener('click', async (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'hab-category') store.update((d) => { d.settings.habCategory = e.target.value; });
   if (e.target.id === 'hab-filter') store.update((d) => { d.settings.habFilter = e.target.value; });
 });
 document.addEventListener('input', (e) => {

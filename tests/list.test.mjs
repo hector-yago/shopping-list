@@ -229,3 +229,13 @@ test('saneado: hidden, habFilter y habSort inválidos vuelven a su valor por def
   assert.deepEqual(doc.products.map((p) => p.hidden), [false, true]);
   assert.deepEqual([doc.settings.habFilter, doc.settings.habSort], ['visible', 'az']);
 });
+
+test('Habituales: filtra por categoría y la combina con visibilidad', async () => {
+  const { filterHabituales } = await import('../js/products.js');
+  const ps = [{ id: 'a', name: 'A', category: 'nevera', hidden: false }, { id: 'b', name: 'B', category: '', hidden: false }, { id: 'c', name: 'C', category: 'nevera', hidden: true }];
+  assert.deepEqual(filterHabituales(ps, 'visible', 'nevera').map((p) => p.id), ['a']);
+  assert.deepEqual(filterHabituales(ps, 'all', 'nevera').map((p) => p.id), ['a', 'c']);
+  assert.deepEqual(filterHabituales(ps, 'all', 'none').map((p) => p.id), ['b']);
+  assert.equal(filterHabituales(ps, 'all', 'all').length, 3);
+  assert.equal(migrate({ schemaVersion: 3, settings: { habCategory: 'zzz' } }).doc.settings.habCategory, 'all');
+});
